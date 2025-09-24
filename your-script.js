@@ -425,6 +425,7 @@ var gridOptions = {
             headerName: 'Package',
             field: 'Package',
             unSortIcon: true,
+            maxWidth: 225,
             headerTooltip: 'Package',
             filter: 'agMultiColumnFilter',
             filterParams: {
