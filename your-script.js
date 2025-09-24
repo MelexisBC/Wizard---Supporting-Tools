@@ -436,20 +436,6 @@ var gridOptions = {
             }
         },
         {
-            headerName: 'Controller',
-            field: 'Controller',
-            unSortIcon: true,
-            maxWidth: 130,
-            headerTooltip: 'Controller',
-            filter: 'agMultiColumnFilter',
-            filterParams: {
-                filters: [
-                    { filter: 'agTextColumnFilter' },
-                    { filter: 'agSetColumnFilter', filterParams: { suppressSyncValues: false, refreshValuesOnOpen: true } }
-                ]
-            }
-        },
-                {
             headerName: 'Program memory',
             field: 'Program memory',
             unSortIcon: true,
@@ -581,6 +567,7 @@ var gridOptions = {
             field: 'ASIL level',
             unSortIcon: true,
             maxWidth: 140,
+            hide: true,
             headerTooltip: 'Automotive Safety Integrity Level (up to)',
             filter: 'agMultiColumnFilter',
             filterParams: {
