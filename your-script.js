@@ -100,6 +100,34 @@ function getPackageValues(params) {
 }
 
 
+// Helper functions for 'MotorPowerRange' column
+function MotorPowerRangeValueGetter(params) {
+    const cellValue = params.data['Motor power range'];
+    if (!cellValue) return [];
+    return cellValue.split('|').map(value => value.trim());
+}
+
+function MotorPowerRangeValueFormatter(params) {
+    if (!params.value) return '';
+    return params.value.join(', ');
+}
+
+function getMotorPowerRangeValues(params) {
+    setTimeout(function() {
+        const uniqueValues = new Set();
+        params.api.forEachNodeAfterFilter((node) => {
+            const MotorPowerRangeValues = MotorPowerRangeValueGetter({ data: node.data });
+            MotorPowerRangeValues.forEach(value => uniqueValues.add(value));
+        });
+        const uniqueValuesArray = Array.from(uniqueValues).sort();
+        params.success(uniqueValuesArray);
+    }, 0);
+}
+
+
+
+
+
 var gridOptions = {
 
     overlayNoRowsTemplate: '<span class="ag-overlay-no-rows-center">Loading data...</span>', // Using this for both loading and no data
@@ -318,19 +346,23 @@ var gridOptions = {
                 ]
             }
         },
-        {
+          {
             headerName: 'Motor power range [Supply]',
             field: 'Motor power range',
             unSortIcon: true,
+            minWidth: 180,
             headerTooltip: 'Motor power range [Supply]',
-            filter: 'agMultiColumnFilter',
+            filter: 'agSetColumnFilter',
+            valueGetter: MotorPowerRangeValueGetter,
             filterParams: {
-                filters: [
-                    { filter: 'agTextColumnFilter' },
-                    { filter: 'agSetColumnFilter', filterParams: { suppressSyncValues: false, refreshValuesOnOpen: true } }
-                ]
-            }
-        },
+              values: getMotorPowerRangeValues,
+              suppressSyncValues: false,
+              refreshValuesOnOpen: true
+            },
+            valueFormatter: MotorPowerRangeValueFormatter,
+          },
+
+
         {
             headerName: 'Motor voltage range [V]',
             field: 'Motor voltage range',
@@ -449,6 +481,7 @@ var gridOptions = {
             headerName: 'Package',
             field: 'Package',
             unSortIcon: true,
+            minWidth: 180,
             headerTooltip: 'Package',
             filter: 'agSetColumnFilter',
             valueGetter: PackageValueGetter,
