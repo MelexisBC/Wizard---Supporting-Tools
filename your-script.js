@@ -62,12 +62,37 @@ function SpecialValueFormatter(params) {
     return params.value.join(', ');
 }
 
-function getSpecialfaceValues(params) {
+function getSpecialValues(params) {
     setTimeout(function() {
         const uniqueValues = new Set();
         params.api.forEachNodeAfterFilter((node) => {
             const SpecialValues = SpecialValueGetter({ data: node.data });
             SpecialValues.forEach(value => uniqueValues.add(value));
+        });
+        const uniqueValuesArray = Array.from(uniqueValues).sort();
+        params.success(uniqueValuesArray);
+    }, 0);
+}
+
+
+// Helper functions for 'Package' column
+function PackageValueGetter(params) {
+    const cellValue = params.data['Package'];
+    if (!cellValue) return [];
+    return cellValue.split('|').map(value => value.trim());
+}
+
+function PackageValueFormatter(params) {
+    if (!params.value) return '';
+    return params.value.join(', ');
+}
+
+function getPackageValues(params) {
+    setTimeout(function() {
+        const uniqueValues = new Set();
+        params.api.forEachNodeAfterFilter((node) => {
+            const PackageValues = PackageValueGetter({ data: node.data });
+            PackageValues.forEach(value => uniqueValues.add(value));
         });
         const uniqueValuesArray = Array.from(uniqueValues).sort();
         params.success(uniqueValuesArray);
@@ -297,7 +322,6 @@ var gridOptions = {
             headerName: 'Motor power range [Supply]',
             field: 'Motor power range',
             unSortIcon: true,
-            maxWidth: 195,
             headerTooltip: 'Motor power range [Supply]',
             filter: 'agMultiColumnFilter',
             filterParams: {
@@ -339,7 +363,7 @@ var gridOptions = {
             headerName: 'Motor current sense',
             field: 'Motor current sense',
             unSortIcon: true,
-            maxWidth: 160,
+            minWidth: 210,
             headerTooltip: 'Motor current sense',
             filter: 'agMultiColumnFilter',
             filterParams: {
@@ -353,7 +377,7 @@ var gridOptions = {
         {
             headerName: 'Sensor interface',
             field: 'Sensor interface',
-            maxWidth: 205,
+            minWidth: 210,
             unSortIcon: true,
             headerTooltip: 'Sensor interface (3.3 V supply)',
             filter: 'agSetColumnFilter',
@@ -421,20 +445,20 @@ var gridOptions = {
                 ]
             }
         },
-                {
+         {
             headerName: 'Package',
             field: 'Package',
             unSortIcon: true,
-            minWidth: 265,
             headerTooltip: 'Package',
-            filter: 'agMultiColumnFilter',
+            filter: 'agSetColumnFilter',
+            valueGetter: PackageValueGetter,
             filterParams: {
-                filters: [
-                    { filter: 'agTextColumnFilter' },
-                    { filter: 'agSetColumnFilter', filterParams: { suppressSyncValues: false, refreshValuesOnOpen: true } }
-                ]
-            }
-        },
+              values: getPackageValues,
+              suppressSyncValues: false,
+              refreshValuesOnOpen: true
+            },
+            valueFormatter: PackageValueFormatter,
+          },
         {
             headerName: 'Program memory',
             field: 'Program memory',
@@ -540,7 +564,7 @@ var gridOptions = {
             filter: 'agSetColumnFilter',
             valueGetter: SpecialValueGetter,
             filterParams: {
-              values: getSpecialfaceValues,
+              values: getSpecialValues,
               suppressSyncValues: false,
               refreshValuesOnOpen: true
             },
