@@ -285,22 +285,35 @@ var gridOptions = {
         ]
     },     
     cellRenderer: function(params) {
-        // Check if there is a URL in the 'Product page' field for the current row
         var productPageUrl = params.data['Product page'];
         var partNumber = params.value;
-        
-        var html = '';
-        
+
+        var container = document.createElement('span');
+
         if (productPageUrl) {
-            html += '<a href="' + productPageUrl + '" target="_blank" style="color: inherit; text-decoration: underline; margin-right: 8px;">' + partNumber + '</a>';
+            var link = document.createElement('a');
+            link.href = productPageUrl;
+            link.target = '_blank';
+            link.style.cssText = 'color: inherit; text-decoration: underline; margin-right: 8px;';
+            link.textContent = partNumber;
+            container.appendChild(link);
         } else {
-            html += '<span style="margin-right: 8px;">' + partNumber + '</span>'; // Just display the part number if no URL
+            var span = document.createElement('span');
+            span.style.marginRight = '8px';
+            span.textContent = partNumber;
+            container.appendChild(span);
         }
-        
-        // Add copy icon with hover-only visibility
-        html += '<i class="fa fa-copy copy-icon" style="cursor: pointer; color: #00354b; font-size: 12px; opacity: 0; transition: opacity 0.2s ease;" title="Copy part number" onclick="copyToClipboard(\'' + partNumber + '\')"></i>';
-        
-        return html;
+
+        var icon = document.createElement('i');
+        icon.className = 'fa fa-copy copy-icon';
+        icon.style.cssText = 'cursor: pointer; color: #00354b; font-size: 12px; opacity: 0; transition: opacity 0.2s ease;';
+        icon.title = 'Copy part number';
+        icon.addEventListener('click', function() {
+            copyToClipboard(partNumber);
+        });
+        container.appendChild(icon);
+
+        return container;
     }
 },
 
