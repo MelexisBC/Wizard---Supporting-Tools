@@ -276,7 +276,7 @@ var gridOptions = {
     field: 'Part number',
     unSortIcon: true,
     headerTooltip: 'Ordering code',
-    maxWidth: 120,
+    maxWidth: 160,
     filter: 'agMultiColumnFilter',
     filterParams: {
         filters: [
