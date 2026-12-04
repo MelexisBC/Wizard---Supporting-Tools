@@ -187,7 +187,8 @@ var gridOptions = {
     autoGroupColumnDef: {
         headerName: 'Product',
         headerTooltip: 'Product',
-        minWidth: 190,
+        minWidth: 170,
+        maxWidth: 200,
         pinned: 'left',
         cellRendererParams: {
             checkbox: true,
@@ -343,7 +344,8 @@ var gridOptions = {
         Object.assign({
             headerName: 'Package',
             field: 'Package',
-            maxWidth: 140,
+            minWidth: 170,
+            maxWidth: 220,
             headerTooltip: 'Package'
         }, textAndSetFilter),
         {
@@ -393,6 +395,7 @@ var gridOptions = {
             headerName: 'PTC-04 DB',
             field: 'PTC-04 DB',
             minWidth: 160,
+            maxWidth: 360,
             headerTooltip: 'PTC-04 daughterboard',
             cellRenderer: linkedTextRenderer('PTC-04 weblink')
         }, listFilter('PTC-04 DB'))
