@@ -9,14 +9,18 @@ var EXPORT_FILE_PREFIX = 'Melexis_Supporting_Tools';
 // Column order used for the Excel / CSV exports (CSV header names; the empty first header is renamed to 'Category')
 var EXPORT_FIELDS = [];
 
+// Header row of each product in the sheet (row without part number), by product name
+var HEADER_ROWS = {};
+
 
 // ===== Helpers =====
 
-// Returns the value of a field for a row, or for the first product row of a group
+// Returns the value of a field for a row; for a product row, the value from the sheet's header row
 function getRowValue(params, field) {
     if (params.data) return params.data[field];
-    if (params.node && params.node.group && params.node.allLeafChildren && params.node.allLeafChildren.length > 0) {
-        return params.node.allLeafChildren[0].data[field];
+    if (params.node && params.node.group) {
+        var headerRow = HEADER_ROWS[params.node.key];
+        return headerRow ? headerRow[field] : '';
     }
     return '';
 }
@@ -31,17 +35,14 @@ function normalizeUrl(url) {
     return 'https://' + url;
 }
 
-// Group rows show a value only when all part numbers of that product share it
-function sameValueAgg(params) {
-    var values = params.values.filter(function(v) {
-        return v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
-    });
-    if (values.length === 0) return '';
-    var first = JSON.stringify(values[0]);
-    for (var i = 1; i < values.length; i++) {
-        if (JSON.stringify(values[i]) !== first) return '';
-    }
-    return values[0];
+// Product rows show exactly what the sheet's header row of that product contains
+function headerRowAgg(params) {
+    var headerRow = params.rowNode ? HEADER_ROWS[params.rowNode.key] : null;
+    if (!headerRow) return '';
+    var colDef = params.colDef;
+    if (typeof colDef.valueGetter === 'function') return colDef.valueGetter({ data: headerRow });
+    var value = headerRow[colDef.field];
+    return value == null ? '' : value;
 }
 
 // Multi-value cells use '|' as separator (e.g. "PTC04-DB-922xx|PTC04-DB-HALL06")
@@ -97,24 +98,6 @@ function linkedTextRenderer(urlField) {
     };
 }
 
-function iconLinkRenderer(iconClass, title, extraStyle) {
-    return function(params) {
-        var url = normalizeUrl(params.value);
-        if (!url) return '';
-        var link = document.createElement('a');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.style.cssText = 'color: inherit; text-decoration: none;';
-        var icon = document.createElement('i');
-        icon.className = iconClass;
-        icon.title = title;
-        if (extraStyle) icon.style.cssText = extraStyle;
-        link.appendChild(icon);
-        return link;
-    };
-}
-
 var numberComparator = function(valueA, valueB) {
     if (valueA == null && valueB == null) return 0;
     if (valueA == null) return -1;
@@ -166,7 +149,7 @@ var gridOptions = {
         wrapHeaderText: true,
         autoHeaderHeight: true,
         unSortIcon: true,
-        aggFunc: sameValueAgg,
+        aggFunc: headerRowAgg,
         menuTabs: ['filterMenuTab', 'generalMenuTab', 'columnsMenuTab'],
         tooltipValueGetter: function(params) {
             // Show tooltip only if the cell content is long
@@ -335,27 +318,12 @@ var gridOptions = {
             }
         }, textAndSetFilter),
         Object.assign({
-            headerName: 'Product-package',
-            field: 'PRODUCT-PACKAGE',
-            maxWidth: 160,
-            hide: true,
-            headerTooltip: 'Product-package'
-        }, textAndSetFilter),
-        Object.assign({
             headerName: 'Package',
             field: 'Package',
             minWidth: 170,
             maxWidth: 220,
             headerTooltip: 'Package'
         }, textAndSetFilter),
-        {
-            headerName: 'Datasheet',
-            field: 'Datasheet',
-            maxWidth: 110,
-            sortable: false,
-            headerTooltip: 'Download datasheet',
-            cellRenderer: iconLinkRenderer('fa fa-file-pdf', 'Download datasheet', 'font-size: 18px; color: #00354b;')
-        },
         Object.assign({
             headerName: 'Production HW',
             field: 'Production HW',
@@ -520,11 +488,13 @@ function prepareRows(rows) {
     // Drop empty or broken rows (no product)
     rows = rows.filter(function(row) { return row['PRODUCT']; });
 
-    // The sheet adds a product row (without part number) above each product.
-    // The grid builds its own product rows, so keep those only for products without any part number.
+    // The sheet has a header row (without part number) above each product.
+    // Its values are shown on the grid's product row; the row itself is kept only for products without any part number.
+    HEADER_ROWS = {};
     var productsWithParts = new Set();
     rows.forEach(function(row) {
         if (row['Part number']) productsWithParts.add(row['PRODUCT']);
+        else if (!HEADER_ROWS[row['PRODUCT']]) HEADER_ROWS[row['PRODUCT']] = row;
     });
     return rows.filter(function(row) {
         return row['Part number'] || !productsWithParts.has(row['PRODUCT']);
